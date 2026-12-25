@@ -1,0 +1,34 @@
+# Export DWG : enregistre une copie du dessin en DWG 2018 (AC1032).
+format = 1
+id = "export-dwg"
+name = "Export DWG"
+version = "1.0.0"
+api = 1
+entry = "main.py"
+author = "CAOlin"
+description = "Enregistre une copie du dessin en DWG 2018, pour AutoCAD 2018 et suivants. Le dessin ouvert et son fichier ne changent pas. / Saves a copy of the drawing as DWG 2018, for AutoCAD 2018 and later."
+licence = "GPL-3.0-or-later"
+icon = "icon.png"
+categories = ["export", "dwg", "autocad"]
+
+[[ribbon]]
+command = "EXPORTDWG"
+label = "Export DWG"
+tab = "Plugins"
+panel = "Export"
+size = "large"
+
+# DWGOUT fait pendant au DXFOUT d'AutoCAD.
+[[alias]]
+name = "EXPORTERDWG"
+command = "EXPORTDWG"
+
+[[alias]]
+name = "DWGOUT"
+command = "EXPORTDWG"
+
+# "files" : LoriCAD écrit un DXF provisoire, seulement dans le dossier que
+# l'utilisateur a autorisé. Le dessin est lu, jamais modifié.
+[permissions]
+read = true
+files = true

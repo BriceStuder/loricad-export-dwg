@@ -1,0 +1,31 @@
+[package]
+name = "convertisseur-dwg"
+version = "1.0.0"
+edition = "2021"
+rust-version = "1.85"
+license = "GPL-3.0-or-later"
+description = "Lit un DXF et écrit un DWG 2018, relu et vérifié avant d'être mis en place."
+publish = false
+
+[[bin]]
+name = "convertisseur-dwg"
+path = "src/main.rs"
+
+[dependencies]
+# Version fixée : chaque mise à jour se vérifie dans AutoCAD (voir DEVELOPPEMENT.md).
+acadrust = { version = "=0.6.9", default-features = false, features = ["parallel"] }
+
+# acadrust 0.6.9 avec une ligne corrigée : voir correctifs/ et DEVELOPPEMENT.md.
+[patch.crates-io]
+acadrust = { path = "acadrust" }
+
+[workspace]
+exclude = ["acadrust"]
+
+[profile.release]
+debug = false
+strip = true
+lto = "thin"
+codegen-units = 4
+# Une panique d'acadrust doit rester une erreur que l'on rapporte.
+panic = "unwind"

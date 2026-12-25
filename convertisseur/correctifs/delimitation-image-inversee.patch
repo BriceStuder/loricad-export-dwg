@@ -1,0 +1,14 @@
+--- a/src/io/dwg/dwg_stream_writers/object_writer/entities.rs
++++ b/src/io/dwg/dwg_stream_writers/object_writer/entities.rs
+@@ -4165,7 +4165,10 @@
+         self.writer.write_byte(e.fade);
+ 
+         if self.version.r2010_plus() {
+-            self.writer.write_bit(false); // clip is inverted
++            // Corrigé pour le plugin Export DWG : acadrust 0.6.9 écrit toujours `false`.
++            self.writer.write_bit(
++                e.clip_boundary.clip_mode == crate::entities::raster_image::ClipMode::Inside,
++            ); // clip is inverted
+         }
+ 
+         // Clip boundary
