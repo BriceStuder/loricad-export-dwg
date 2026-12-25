@@ -6,10 +6,12 @@ Le dossier contient des paires nom.dxf / nom.dwg. Pour chacune :
    comparés pixel par pixel.
 Rien n'est enregistré : les fichiers du dossier restent comme ils sont.
 #>
-param([Parameter(Mandatory)][string]$Dossier, [string]$Sortie = "$Dossier\controle", [string]$Filtre = '*', [int]$Limite = 45, [int]$Ensemble = 5, [switch]$SansTrace)
+param([Parameter(Mandatory)][string]$Dossier, [string]$Sortie = "$Dossier\controle", [string]$Filtre = '*', [int]$Limite = 45, [int]$Ensemble = 5, [switch]$SansTrace,
+    [string]$AutoCAD = "$env:ProgramFiles\Autodesk\AutoCAD 2018", [string]$AutoCADLT = "$env:ProgramFiles\Autodesk\AutoCAD LT 2027")
 $ErrorActionPreference = 'Stop'
-$ac = 'C:\Program Files\Autodesk\AutoCAD 2018\accoreconsole.exe'
-$lt = 'C:\Program Files\Autodesk\AutoCAD LT 2027\accoreconsole.exe'
+$ac = "$AutoCAD\accoreconsole.exe"
+$lt = "$AutoCADLT\accoreconsole.exe"
+foreach ($e in $ac, $lt) { if (-not (Test-Path $e)) { throw "Introuvable : $e (voir -AutoCAD et -AutoCADLT)" } }
 New-Item -ItemType Directory -Force $Sortie | Out-Null
 $Dossier = (Resolve-Path $Dossier).Path; $Sortie = (Resolve-Path $Sortie).Path
 # LT crée un dossier ErrorReports dans le dossier courant.

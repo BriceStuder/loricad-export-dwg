@@ -1,0 +1,18 @@
+# Refaits par outils/sources.py
+/convertisseur/acadrust/
+/convertisseur/acadrust.provisoire/
+/sdk/
+
+# Refaits par cargo et outils/fabrique.py
+/convertisseur/target/
+/dist/
+
+# LoriCAD compilé pour les essais, et caches
+/loricad-pour-recette/
+__pycache__/
+*.pyc
+
+# Dessins d'essai : jamais dans le dépôt sans l'accord de leur auteur
+*.dwg
+*.dxf
+*.bak

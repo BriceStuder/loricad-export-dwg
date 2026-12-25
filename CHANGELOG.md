@@ -1,0 +1,15 @@
+# Changelog
+
+## 1.0.0 (not published yet)
+
+First version.
+
+- `EXPORTDWG` (also `EXPORTERDWG` and `DWGOUT`) and a button on the **Plugins** ribbon tab save a copy of the open drawing as DWG 2018.
+- The DWG is read back and compared with the drawing before it is put in place. If anything goes wrong, a DWG that was already there stays as it was.
+- After the export, the plugin lists what was not kept in the DWG.
+- Images and external references are still found when the DWG is saved in another folder than the drawing.
+- Repairs three defects of the DXF written by LoriCAD builds of December 2026: coded accents, turned images that AutoCAD shows empty, and handles used twice, which make AutoCAD refuse the file.
+- Messages in French and English, following the language of Windows.
+- Windows only.
+
+Built on acadrust 0.6.9 with one correction (inverted image clipping).

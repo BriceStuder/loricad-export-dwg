@@ -1,0 +1,43 @@
+name: release
+# A tag such as v1.0.0 runs every check, builds the package and prepares a
+# DRAFT release with its SHA-256. Nothing is public until the draft is published
+# by hand, after the package has been tried in LoriCAD and AutoCAD.
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: read
+jobs:
+  version:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: The tag, the plugin, the converter and the changelog agree
+        run: bash outils/notes-de-version.sh "$GITHUB_REF_NAME"
+  check:
+    needs: version
+    uses: ./.github/workflows/check.yml
+  draft:
+    needs: check
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: paquet
+          path: paquet
+      - name: Draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          (cd paquet && sha256sum --check SHA256SUMS)
+          bash outils/notes-de-version.sh "$GITHUB_REF_NAME" > notes.md
+          { echo; echo 'SHA-256:'; echo; echo '```'; cat paquet/SHA256SUMS; echo '```'; } >> notes.md
+          gh release create "$GITHUB_REF_NAME" paquet/* --draft --verify-tag \
+            --title "Export DWG ${GITHUB_REF_NAME#v}" --notes-file notes.md

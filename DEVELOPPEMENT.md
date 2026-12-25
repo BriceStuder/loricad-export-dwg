@@ -34,6 +34,13 @@ python outils\fabrique.py
 
 `fabrique.py` prend les licences de Rust dans la documentation de `rustfmt` : ce composant doit être installé.
 
+## Sur GitHub
+
+- **`check`**, à chaque envoi, sous Windows : mise en forme, clippy, tests Rust et Python, puis le paquet, que l'on peut télécharger depuis la page de l'exécution.
+- **`release`**, quand on envoie une étiquette `v1.2.3` : mêmes contrôles, puis une version **en brouillon** avec le paquet et sa somme SHA-256. Elle s'arrête si l'étiquette, `plugin.toml`, `Cargo.toml` et `CHANGELOG.md` ne disent pas la même version, ou si le titre du `CHANGELOG.md` n'a pas de date.
+
+Avant de publier le brouillon, installer **ce paquet-là** dans LoriCAD et ouvrir quelques DWG dans AutoCAD. Les actions utilisées sont fixées à un commit précis, et Rust à une version : les changer volontairement.
+
 ## Ce que le convertisseur répare
 
 Dans le DXF de LoriCAD (défauts présents dans `main` en décembre 2026) :
@@ -65,7 +72,7 @@ Une relecture par acadrust ne suffit pas : elle ne voit pas ce qu'AutoCAD refuse
    - `powershell -File outils\controle-autocad.ps1 -Dossier <dossier>` : `AUDIT` doit trouver 0 erreur partout, et les tracés du DXF et du DWG doivent se ressembler (« differents » proche de 0, comme avec la version précédente) ;
    - pour les dessins avec xrefs, ajouter `-Ensemble 1` : deux AutoCAD qui ouvrent la même xref en même temps se gênent.
 7. **Essai à la main**, avec le nouveau paquet installé dans LoriCAD, puis le DWG ouvert dans la vraie fenêtre d'AutoCAD : accents, cotes et hachures, fenêtres de présentation, images (tournée, découpée, délimitation inversée), xrefs, `ATTEDIT` et double-clic sur un bloc à attributs, export sur un DWG déjà ouvert dans AutoCAD, enregistrement et réouverture dans AutoCAD.
-8. **Nouvelle version du plugin** : même numéro dans `plugin/plugin.toml`, `convertisseur/Cargo.toml` et `Cargo.lock`, et ce qui change dans `CHANGELOG.md`.
+8. **Nouvelle version du plugin** : même numéro dans `plugin/plugin.toml`, `convertisseur/Cargo.toml` et `Cargo.lock`, ce qui change et la date dans `CHANGELOG.md`, puis l'étiquette.
 
 Pour changer le module `loricad`, mettre à jour `LORICAD` et `LORICAD_SHA256` dans `outils/sources.py`.
 

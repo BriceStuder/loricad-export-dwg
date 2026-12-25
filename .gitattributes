@@ -1,0 +1,3 @@
+# Chaque fichier est rendu octet pour octet : le paquet fabriqué depuis un
+# clone est ainsi le même partout, quel que soit le réglage de git.
+* -text
