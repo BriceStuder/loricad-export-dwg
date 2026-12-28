@@ -43,7 +43,7 @@ Avant de publier le brouillon, installer **ce paquet-là** dans LoriCAD et ouvri
 
 ## Ce que le convertisseur répare
 
-Dans le DXF de LoriCAD (défauts présents dans `main` en décembre 2026) :
+Dans le DXF de LoriCAD (défauts présents dans `main` en décembre 2026, tous corrigés depuis le 27 ; les réparations restent pour les versions plus anciennes) :
 
 - **accents codés** `\U+00E9` des DXF 2007 et plus ([LoriCAD#758](https://github.com/OpenEngineeringSoftware/LoriCAD/pull/758)) ;
 - **images tournées** vides dans AutoCAD (corrigé par [LoriCAD#756](https://github.com/OpenEngineeringSoftware/LoriCAD/pull/756)) ;

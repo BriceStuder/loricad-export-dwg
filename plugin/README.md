@@ -18,7 +18,7 @@ AutoCAD peut annoncer un « Fichier DWG étranger », enregistré par une applic
 
 - Les images et les références externes restent des fichiers à part : envoyez-les avec le DWG.
 - Les hachures ne suivent plus leur contour, les blocs dynamiques deviennent des blocs simples, et les tableaux perdent leurs fonds et leurs bordures.
-- Un attribut qui contient un champ empêche l'export : LoriCAD ne sait pas encore l'écrire.
+- Un champ dans un attribut devient du texte simple, avec la valeur affichée. Un LoriCAD d'avant le 27 décembre 2026 refuse l'export : mettez-le à jour.
 - Les réglages propres à LoriCAD (données d'autres extensions, nettoyage des images) ne sont pas repris.
 
 La langue est celle de Windows. Pour imposer l'autre, ajoutez `"langue": "en"` ou `"langue": "fr"` dans `reglages.json`, dans le dossier de données de l'extension.

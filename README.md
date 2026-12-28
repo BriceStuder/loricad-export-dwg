@@ -43,7 +43,7 @@ AutoCAD may say that the file was saved by an application that was not developed
 - Multileader arrowheads become closed filled ones, and linear dimensions with a jog line become plain lines and text.
 - Image clean-up and the data other plugins attach to objects are not carried over.
 - Images and external references stay separate files: send them with the DWG.
-- An attribute that holds a data field stops the export, because LoriCAD cannot write one yet. Replace the field with text first.
+- A data field in an attribute becomes plain text, with the value it shows. LoriCAD builds from before 27 December 2026 refuse to export such a drawing: update LoriCAD, or replace the field with text first.
 
 The drawing goes through LoriCAD's own DXF export, so what that export leaves out is missing here too. This plugin writes copies; it does not save changes back into a DWG you opened.
 
@@ -106,7 +106,7 @@ Ce projet est indépendant : il n'est ni fait ni approuvé par Autodesk, et il n
 
 **Dans AutoCAD**, un message peut annoncer un « Fichier DWG étranger ». **C'est normal** : choisissez **Poursuivre l'ouverture du fichier DWG**.
 
-**Ce que le DWG ne garde pas.** Les hachures ne suivent plus leur contour, les blocs dynamiques deviennent des blocs simples, les tableaux perdent leurs fonds, leurs bordures et leurs formats de nombres. Les images et les références externes restent des fichiers à part, à envoyer avec le DWG. Un attribut qui contient un champ empêche l'export. Après chaque export, l'extension dit ce qui a changé.
+**Ce que le DWG ne garde pas.** Les hachures ne suivent plus leur contour, les blocs dynamiques deviennent des blocs simples, les tableaux perdent leurs fonds, leurs bordures et leurs formats de nombres. Les images et les références externes restent des fichiers à part, à envoyer avec le DWG. Un champ dans un attribut devient du texte simple, avec la valeur affichée (un LoriCAD d'avant le 27 décembre 2026 refuse l'export : mettez-le à jour). Après chaque export, l'extension dit ce qui a changé.
 
 **Usage de l'IA.** Je suis formateur AutoCAD, pas développeur. **Claude, l'IA d'Anthropic, a écrit le code, les tests et l'essentiel de ce texte.** J'ai décidé de ce que l'extension devait faire et je l'ai essayée dans LoriCAD et dans AutoCAD.
 

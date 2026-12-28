@@ -55,12 +55,13 @@ FR = {
     "reperes": "les flèches des lignes de repère multiples deviennent des flèches pleines.",
     "blocs_dynamiques": "les blocs dynamiques sont devenus des blocs simples, dans leur forme actuelle.",
     "nettoyage": "le nettoyage des images (IMAGECLEAN) n'est pas repris : l'image d'origine s'affiche.",
+    "champs": "les champs des attributs sont devenus du texte simple : ils gardent la valeur affichée, sans se mettre à jour.",
     "autre_note": "remarque de LoriCAD : {note}",
     # Erreurs
     "erreurs": {
         "bloc_ouvert": "L'éditeur de bloc est ouvert. Fermez-le, puis relancez l'export.",
         "dessin_ferme": "Le dessin a été fermé avant la fin de l'export.",
-        "champ_attribut": "L'attribut « {detail} » contient un champ, que LoriCAD ne sait pas encore exporter en DXF ni en DWG. Remplacez le champ par du texte dans cet attribut, puis relancez l'export.",
+        "champ_attribut": "L'attribut « {detail} » contient un champ, que cette version de LoriCAD ne sait pas exporter. Mettez LoriCAD à jour, ou remplacez le champ par du texte dans cet attribut, puis relancez l'export.",
         "export_dxf": "LoriCAD n'a pas pu préparer le dessin : {detail}",
         "pas_de_dossier": "LoriCAD n'a pas donné de dossier de travail à l'extension. Coupez puis remettez l'extension dans les Options, onglet Plugins.",
         "travail_refuse": "Le dossier de travail de l'extension n'accepte pas l'écriture : {detail}",
@@ -135,11 +136,12 @@ EN = {
     "reperes": "multileader arrowheads become closed filled ones.",
     "blocs_dynamiques": "dynamic blocks became ordinary blocks, in the shape they have now.",
     "nettoyage": "image clean-up (IMAGECLEAN) is not carried over: the original picture shows.",
+    "champs": "data fields in attributes became plain text: they keep the value shown and no longer update.",
     "autre_note": "LoriCAD says: {note}",
     "erreurs": {
         "bloc_ouvert": "The Block Editor is open. Close it, then export again.",
         "dessin_ferme": "The drawing was closed before the export finished.",
-        "champ_attribut": "The attribute \"{detail}\" holds a data field, which LoriCAD cannot export to DXF or DWG yet. Replace the field with text in that attribute, then export again.",
+        "champ_attribut": "The attribute \"{detail}\" holds a data field, which this version of LoriCAD cannot export. Update LoriCAD, or replace the field with text in that attribute, then export again.",
         "export_dxf": "LoriCAD could not prepare the drawing: {detail}",
         "pas_de_dossier": "LoriCAD gave the plugin no working folder. Switch the plugin off and on again in Settings, Plugins tab.",
         "travail_refuse": "The plugin's working folder cannot be written to: {detail}",
@@ -186,6 +188,7 @@ NOTES = [
     ("Multileaders were written", "reperes"),
     ("written as ordinary blocks", "blocs_dynamiques"),
     ("(IMAGECLEAN) were not written", "nettoyage"),
+    ("held data fields, which the DXF file does not keep", "champs"),
 ]
 
 
@@ -232,6 +235,8 @@ class Textes:
 
 
 def attribut_en_cause(message):
-    """Le nom de l'attribut que LoriCAD refuse d'exporter, s'il s'agit de cela."""
+    """Le nom de l'attribut que LoriCAD refuse d'exporter, s'il s'agit de cela.
+
+    Seuls les LoriCAD d'avant le 27 décembre 2026 (LoriCAD#763) refusent."""
     trouve = re.search(r'attribute "(.*)" holds a data field', message)
     return trouve.group(1) if trouve else None

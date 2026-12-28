@@ -241,6 +241,12 @@ class Parcours(unittest.TestCase):
         self.assertIn("remarque de LoriCAD : Something new.", cmd.dits[3])
         self.assertEqual(cmd.formulaires, [], "rien de grave : pas de fenêtre")
 
+    def test_les_champs_des_attributs_sont_annonces(self):
+        note = "2 attributes held data fields, which the DXF file does not keep: written as the text shown."
+        cmd, _ = self.lance(FauxLoriCAD(dxf(lignes(1)), notes=[note]))
+        self.assertEqual(len(cmd.dits), 2, cmd.dits)
+        self.assertIn("les champs des attributs sont devenus du texte simple", cmd.dits[1])
+
     def test_une_vraie_perte_ouvre_une_fenetre(self):
         perdu = "0\nACAD_PROXY_ENTITY\n5\n77\n100\nAcDbEntity\n8\n0\n100\nAcDbProxyEntity\n"
         cmd, _ = self.lance(FauxLoriCAD(dxf(perdu + texte("Chaudière", 1))))

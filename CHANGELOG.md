@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.1 (2026-12-28)
+
+- A drawing with a data field in an attribute can be exported, with a LoriCAD from 27 December 2026 or later. The field becomes plain text with the value it shows, and the plugin says so.
+- With an older LoriCAD, the message now says to update it.
+
 ## 1.0.0 (2026-12-25)
 
 First version.
