@@ -21,14 +21,13 @@ use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
 use acadrust::entities::attribute_definition::{HorizontalAlignment, VerticalAlignment};
-use acadrust::entities::raster_image::{ClipMode, ImageDisplayFlags};
+use acadrust::entities::raster_image::ImageDisplayFlags;
 use acadrust::entities::text::{TextHorizontalAlignment, TextVerticalAlignment};
 use acadrust::entities::EntityType;
 use acadrust::objects::ObjectType;
 use acadrust::{CadDocument, DwgReader, DwgWriter, DxfReader, DxfVersion};
 
 use pose::Echec;
-use releve::Releve;
 
 /// AutoCAD 2018 et suivants. Le DXF de LoriCAD est en 2000 ou 2007 : sans ce
 /// choix, acadrust garderait la version du DXF, où des choses se perdent.
@@ -248,33 +247,12 @@ fn liens(document: &mut CadDocument, de: &Path, vers: &Path) -> (usize, Vec<Stri
     (nombre, absents)
 }
 
-/// acadrust ne lit pas dans un DXF qu'une référence externe est déchargée.
-fn decharge(document: &mut CadDocument, octets: &[u8], releve: &Releve) {
-    if releve.dechargees.is_empty() {
-        return;
-    }
-    for (rang, nom) in releve::noms_des_blocs(octets).iter().enumerate() {
-        if releve.dechargees.contains(&rang) {
-            if let Some(bloc) = document
-                .block_records
-                .get_mut(&accents::chemin(&String::from_utf8_lossy(nom)))
-            {
-                bloc.flags.is_xref_unloaded = bloc.flags.is_xref || bloc.flags.is_xref_overlay;
-            }
-        }
-    }
-}
-
-/// Ce que le DXF ne dit pas à acadrust des images : la délimitation inversée. Et
-/// une image tournée se montre, comme dans LoriCAD : sans ce réglage, que les
-/// DXF de LoriCAD laissaient éteint, AutoCAD n'en dessine que le cadre.
-fn images(document: &mut CadDocument, releve: &Releve) {
+/// Une image tournée se montre, comme dans LoriCAD : sans ce réglage, que ses
+/// DXF laissaient éteint, AutoCAD n'en dessine que le cadre.
+fn images(document: &mut CadDocument) {
     for entite in document.entities_mut() {
         if let EntityType::RasterImage(image) = entite {
             image.flags |= ImageDisplayFlags::SHOW_NOT_ALIGNED;
-            if releve.inversees.contains(&image.common.handle.value()) {
-                image.clip_boundary.clip_mode = ClipMode::Inside;
-            }
         }
     }
 }
@@ -290,7 +268,7 @@ fn convertis(demande: &Demande) -> Result<Bilan, Echec> {
     let (octets, renumerotes) = identifiants::uniques(accents::vrais(&brut));
     let octets = octets.into_owned();
     let temoin = releve::releve(&octets).map_err(|e| echec("dxf_illisible", e))?;
-    let mut document = DxfReader::from_reader(Cursor::new(octets.clone()))
+    let mut document = DxfReader::from_reader(Cursor::new(octets))
         .and_then(DxfReader::read)
         .map_err(|e| echec("dxf_illisible", e.to_string()))?;
 
@@ -299,8 +277,7 @@ fn convertis(demande: &Demande) -> Result<Bilan, Echec> {
     // toujours celui qu'on lui a nommé (AppData redirigé, lien, jonction).
     let ici = std::fs::canonicalize(&demande.dxf).unwrap_or_else(|_| demande.dxf.clone());
     let (nombre, introuvables) = liens(&mut document, &parent(&ici), &parent(&demande.dwg));
-    decharge(&mut document, &octets, &temoin);
-    images(&mut document, &temoin);
+    images(&mut document);
     document.version = VERSION;
 
     let dwg = DwgWriter::write_to_vec(&document).map_err(|e| echec("conversion", e.to_string()))?;
@@ -395,5 +372,38 @@ mod tests {
             assert_eq!(famille(n), "DIMENSION");
         }
         assert_eq!(famille("LINE"), "LINE");
+    }
+    /// Ce que le convertisseur réparait lui-même avant acadrust 0.7.0.
+    #[test]
+    fn une_delimitation_inversee_et_une_xref_dechargee_arrivent_dans_le_dwg() {
+        use acadrust::entities::raster_image::ClipMode;
+        let xref = |nom: &str, dechargee: u8| {
+            format!("0\nBLOCK\n8\n0\n2\n{nom}\n70\n4\n71\n{dechargee}\n10\n0\n20\n0\n30\n0\n3\n{nom}\n1\n{nom}.dwg\n0\nENDBLK\n8\n0\n")
+        };
+        let image = |id: &str, inversee: u8| {
+            format!("0\nIMAGE\n5\n{id}\n100\nAcDbEntity\n8\n0\n100\nAcDbRasterImage\n13\n8\n23\n8\n70\n7\n280\n1\n71\n1\n91\n2\n14\n1\n24\n1\n14\n4\n24\n4\n290\n{inversee}\n")
+        };
+        let dxf = format!(
+            "0\nSECTION\n2\nHEADER\n9\n$ACADVER\n1\nAC1024\n0\nENDSEC\n0\nSECTION\n2\nBLOCKS\n{}{}0\nENDSEC\n0\nSECTION\n2\nENTITIES\n{}{}0\nENDSEC\n0\nEOF\n",
+            xref("chargee", 0), xref("dechargee", 1), image("2A", 1), image("2B", 0),
+        );
+        let mut document = DxfReader::from_reader(Cursor::new(dxf.into_bytes()))
+            .and_then(DxfReader::read)
+            .unwrap();
+        document.version = VERSION;
+        let relu = lis_dwg(DwgWriter::write_to_vec(&document).unwrap()).unwrap();
+        let mut inversees: Vec<_> = relu
+            .entities()
+            .filter_map(|e| match e {
+                EntityType::RasterImage(i) => Some(i.clip_boundary.clip_mode == ClipMode::Inside),
+                _ => None,
+            })
+            .collect();
+        inversees.sort_unstable();
+        assert_eq!(inversees, [false, true]);
+        for (nom, attendu) in [("chargee", false), ("dechargee", true)] {
+            let bloc = relu.block_records.iter().find(|b| b.name == nom).unwrap();
+            assert_eq!(bloc.flags.is_xref_unloaded, attendu, "{nom}");
+        }
     }
 }

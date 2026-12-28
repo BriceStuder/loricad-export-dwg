@@ -1,6 +1,6 @@
 [package]
 name = "convertisseur-dwg"
-version = "1.0.1"
+version = "1.0.2"
 edition = "2021"
 rust-version = "1.85"
 license = "GPL-3.0-or-later"
@@ -13,14 +13,9 @@ path = "src/main.rs"
 
 [dependencies]
 # Version fixée : chaque mise à jour se vérifie dans AutoCAD (voir DEVELOPPEMENT.md).
-acadrust = { version = "=0.6.9", default-features = false, features = ["parallel"] }
-
-# acadrust 0.6.9 avec une ligne corrigée : voir correctifs/ et DEVELOPPEMENT.md.
-[patch.crates-io]
-acadrust = { path = "acadrust" }
+acadrust = { version = "=0.7.0", default-features = false, features = ["parallel"] }
 
 [workspace]
-exclude = ["acadrust"]
 
 [profile.release]
 debug = false

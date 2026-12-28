@@ -9,9 +9,9 @@ Le mode d'emploi est dans `plugin/README.md`, l'accueil du dépôt dans `README.
 | Dossier | Contenu |
 |---|---|
 | `plugin/` | la partie Python : `main.py` (liaison avec LoriCAD), `parcours.py` (déroulement), `windows.py` (boîte, presse-papiers, langue), `textes.py` (français et anglais) |
-| `convertisseur/` | le programme Rust ; `correctifs/` contient la correction d'acadrust, et `acadrust/` ses sources, que `sources.py` télécharge |
+| `convertisseur/` | le programme Rust, qui s'appuie sur acadrust |
 | `tests/` | `python -m unittest test_convertisseur test_parcours` (faux LoriCAD, vrai convertisseur) |
-| `outils/` | `sources.py` prépare les sources, `fabrique.py` fait le paquet, `controle-autocad.ps1` contrôle des DWG dans AutoCAD sans fenêtre, `icone.ps1` dessine l'icône |
+| `outils/` | `sources.py` télécharge le module `loricad`, `fabrique.py` fait le paquet, `controle-autocad.ps1` contrôle des DWG dans AutoCAD sans fenêtre, `icone.ps1` dessine l'icône |
 | `sdk/`, `dist/` | hors du dépôt : le module `loricad` téléchargé, et le paquet `.lcplugin` |
 
 ## Refaire le paquet
@@ -25,10 +25,9 @@ cd tests; python -m unittest test_convertisseur test_parcours; cd ..
 python outils\fabrique.py
 ```
 
-`sources.py` ne fait rien de plus la fois suivante, tant que la version et les corrections ne changent pas. Il télécharge :
+`sources.py` télécharge le module `loricad`, pris dans LoriCAD à un commit précis et comparé à sa somme SHA-256. C'est une copie de secours, pour un LoriCAD compilé soi-même qui n'a pas `sdk/` à côté de lui. Pour essayer celui d'un LoriCAD voisin : `python outils\fabrique.py <LoriCAD>\sdk\python`.
 
-- **acadrust**, le paquet publié sur crates.io, comparé à sa somme SHA-256 puis corrigé. Il n'est pas dans le dépôt : la seule différence avec l'original est donc lisible dans `convertisseur/correctifs/` ;
-- **le module `loricad`**, pris dans LoriCAD à un commit précis. C'est une copie de secours, pour un LoriCAD compilé soi-même qui n'a pas `sdk/` à côté de lui. Pour essayer celui d'un LoriCAD voisin : `python outils\fabrique.py <LoriCAD>\sdk\python`.
+acadrust vient de crates.io, sans modification : Cargo le télécharge et vérifie sa somme, notée dans `Cargo.lock`. Jusqu'à la 1.0.1, le plugin corrigeait une ligne de la 0.6.9 ; le script qui appliquait la correction est dans l'historique (`git show v1.0.1:outils/sources.py`), s'il en fallait une autre.
 
 `cargo fetch` est nécessaire sur un PC neuf : `fabrique.py` travaille hors ligne et relit la liste de toutes les bibliothèques, y compris celles des autres systèmes.
 
@@ -51,10 +50,9 @@ Dans le DXF de LoriCAD (défauts présents dans `main` en décembre 2026, tous c
 
 Il signale, sans pouvoir les réparer, les **textes justifiés** dont le DXF répète le point de justification (LoriCAD#758).
 
-Dans acadrust 0.6.9 :
+acadrust 0.7.0 garde la délimitation inversée d'une image et l'état d'une référence externe déchargée, que le convertisseur réparait avant. Un test de `main.rs` le surveille.
 
-- **délimitation inversée d'une image** : lue dans le DXF, mais toujours écrite « non inversée » dans le DWG. C'est la ligne corrigée par `correctifs/delimitation-image-inversee.patch`. La branche `main` d'acadrust l'a corrigée le 24 décembre 2026 (commit a50330c5) : la version suivante devrait rendre le correctif inutile. Le convertisseur relève aussi cette délimitation lui-même (`releve.rs`), ce qui fait double emploi avec la lecture de la 0.6.9 sans rien changer au résultat ;
-- **référence externe déchargée** : non lue dans le DXF.
+Défaut connu d'acadrust 0.7.0, sans effet ici : dans un DXF **écrit par AutoCAD**, les fenêtres d'une présentation jamais ouverte (68 = 0, 69 = 0, 90 sans 0x8000) sont écrites éteintes dans le DWG. LoriCAD numérote toujours une fenêtre allumée.
 
 Les chemins des images et des xrefs sont recalculés depuis le dossier **réel** du DXF (AppData peut être redirigé).
 
@@ -63,9 +61,9 @@ Les chemins des images et des xrefs sont recalculés depuis le dossier **réel**
 Une relecture par acadrust ne suffit pas : elle ne voit pas ce qu'AutoCAD refuse. Chaque nouvelle version se contrôle donc dans un vrai AutoCAD, sur un PC : GitHub n'en a pas.
 
 1. **Lire ce qui change** dans le `CHANGELOG.md` d'acadrust, et vérifier que la licence est toujours la MPL-2.0.
-2. **Changer la version** à trois endroits : `ACADRUST` et `ACADRUST_SHA256` dans `outils/sources.py`, la ligne `acadrust` de `convertisseur/Cargo.toml`, et les textes qui la citent (`git grep` sur l'ancien numéro). La somme est le champ `cksum` de la version dans <https://index.crates.io/ac/ad/acadrust>.
-3. **Rejouer la correction** : `python outils\sources.py`. Si le script dit que le correctif ne correspond plus, regarder le code : si acadrust a corrigé le défaut, supprimer le `.patch` ; sinon, refaire le correctif sur le nouveau code. Un correctif supprimé l'est aussi des textes et de `convertisseur/LISEZMOI.md`.
-4. **Mettre `Cargo.lock` à jour** : `cargo update -p acadrust` dans `convertisseur/`, puis relire ce qui a bougé et les licences des bibliothèques nouvelles.
+2. **Changer la version** dans `convertisseur/Cargo.toml` et dans les textes qui la citent (`git grep` sur l'ancien numéro).
+3. **Mettre `Cargo.lock` à jour** : `cargo build --release` dans `convertisseur/`, puis relire ce qui a bougé et les licences des bibliothèques nouvelles.
+4. **Comparer à la version précédente** : mêmes comptes rendus sur tous les DXF d'essai, et mêmes tracés. Expliquer chaque différence.
 5. **Tests** : Rust et Python, comme ci-dessus.
 6. **Contrôle dans AutoCAD**, sur tous les dessins d'essai :
    - convertir chaque DXF, et mettre `nom.dxf` et `nom.dwg` côte à côte dans un dossier ;

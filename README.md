@@ -55,7 +55,7 @@ The drawings used for the tests were opened in AutoCAD 2018 and in AutoCAD LT 20
 
 ## Build it yourself
 
-You need [Rust](https://rustup.rs/) (the 1.0.0 package was built with 1.101.0), the Visual Studio C++ build tools and Python 3.10 or later.
+You need [Rust](https://rustup.rs/) (the packages are built with 1.101.0), the Visual Studio C++ build tools and Python 3.10 or later.
 
 ```powershell
 python outils\sources.py
@@ -69,7 +69,7 @@ cd ..
 python outils\fabrique.py
 ```
 
-`sources.py` downloads acadrust from crates.io and one Python file from LoriCAD, checks both against a SHA-256 written in the script, and applies the correction in `convertisseur/correctifs/`. The package is made in `dist/`.
+Cargo downloads acadrust from crates.io and checks it. `sources.py` downloads one Python file from LoriCAD and checks it against a SHA-256 written in the script. The package is made in `dist/`.
 
 The code, its comments and [DEVELOPPEMENT.md](DEVELOPPEMENT.md) are in French. Issues are welcome in English or French.
 
@@ -80,7 +80,7 @@ I am an AutoCAD trainer, not a developer. **Claude, an AI model by Anthropic, wr
 ## Licences
 
 - The plugin and its converter: [GPL-3.0-or-later](LICENSE).
-- acadrust 0.6.9: [MPL-2.0](https://www.mozilla.org/MPL/2.0/), with one correction. acadrust itself is not in this repository. The correction, [delimitation-image-inversee.patch](convertisseur/correctifs/delimitation-image-inversee.patch), changes a file of acadrust and is under MPL-2.0 like it.
+- acadrust 0.7.0: [MPL-2.0](https://www.mozilla.org/MPL/2.0/), used unmodified. Its source code is on [crates.io](https://crates.io/crates/acadrust/0.7.0).
 - `secours/loricad/`, in the package only: LoriCAD's Python module, GPL-3.0-or-later.
 
 The package holds the licence texts of the libraries in the converter, in `licences/`, and the converter's source code, in `sources/`.

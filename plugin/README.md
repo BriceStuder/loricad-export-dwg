@@ -29,4 +29,4 @@ La langue est celle de Windows. Pour imposer l'autre, ajoutez `"langue": "en"` o
 
 ## Licences
 
-Le plugin est sous GPL-3.0-or-later. La conversion repose sur [acadrust](https://github.com/hakanaktt/acadrust) 0.6.9 (MPL-2.0), avec une correction fournie dans `sources/`. Toutes les licences sont dans `licences/`. DWG est un format d'Autodesk ; ce plugin n'est ni fait ni approuvé par Autodesk.
+Le plugin est sous GPL-3.0-or-later. La conversion repose sur [acadrust](https://github.com/hakanaktt/acadrust) 0.7.0 (MPL-2.0), utilisé tel quel ; le code source du convertisseur est dans `sources/`. Toutes les licences sont dans `licences/`. DWG est un format d'Autodesk ; ce plugin n'est ni fait ni approuvé par Autodesk.

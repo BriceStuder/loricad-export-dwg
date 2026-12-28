@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.2 (not published yet)
+
+- Built on acadrust 0.7.0, used unmodified. The two defects of 0.6.9 that the plugin worked around, inverted image clipping and unloaded external references, are fixed there.
+- Some drawings with an incomplete multiline text, which LoriCAD builds from before 16 December 2026 could write, gave a DWG that AutoCAD refused. It now opens.
+
 ## 1.0.1 (2026-12-28)
 
 - A drawing with a data field in an attribute can be exported, with a LoriCAD from 27 December 2026 or later. The field becomes plain text with the value it shows, and the plugin says so.

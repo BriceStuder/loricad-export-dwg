@@ -34,7 +34,7 @@ jobs:
           python-version: '3.12' # the version LoriCAD ships
       - name: Rust
         run: rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --component rustfmt --component clippy
-      - name: acadrust and the loricad module, checked against their SHA-256
+      - name: The loricad module, checked against its SHA-256
         run: python outils/sources.py
       - name: Libraries
         working-directory: convertisseur

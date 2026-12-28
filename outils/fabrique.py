@@ -4,8 +4,8 @@
     cargo build --release --locked       (dans convertisseur/)
     python outils/fabrique.py [dossier du SDK de LoriCAD]
 
-Le paquet contient le plugin, le convertisseur, son code source avec la
-correction d'acadrust, et la licence de chaque bibliothèque utilisée."""
+Le paquet contient le plugin, le convertisseur, son code source et la
+licence de chaque bibliothèque utilisée."""
 
 import glob
 import json
@@ -100,7 +100,6 @@ def main():
     shutil.copy(os.path.join(SDK, "loricad", "__init__.py"), os.path.join(ici, "secours", "loricad"))
     code = os.path.join(ici, "sources", "convertisseur")
     shutil.copytree(os.path.join(CONV, "src"), os.path.join(code, "src"))
-    shutil.copytree(os.path.join(CONV, "correctifs"), os.path.join(code, "correctifs"))
     for nom in ("Cargo.toml", "Cargo.lock", "LISEZMOI.md"):
         shutil.copy(os.path.join(CONV, nom), code)
     shutil.copytree(os.path.join(CONV, ".cargo"), os.path.join(code, ".cargo"))
