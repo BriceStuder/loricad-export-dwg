@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.0.2 (not published yet)
+## 1.0.2 (2026-12-28)
 
 - Built on acadrust 0.7.0, used unmodified. The two defects of 0.6.9 that the plugin worked around, inverted image clipping and unloaded external references, are fixed there.
 - Some drawings with an incomplete multiline text, which LoriCAD builds from before 16 December 2026 could write, gave a DWG that AutoCAD refused. It now opens.
